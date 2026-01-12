@@ -1,38 +1,145 @@
-## git初始化与链接
-配置用户名（建议与代码托管平台账号一致，如GitHub、Gitee）
-git config --global user.name "Your Name"
-配置邮箱（建议与代码托管平台绑定的邮箱一致）
-git config --global user.email "your.email@example.com"
-git config --list查看所有配置信息
-生成 ED25519 格式密钥
-ssh-keygen -t ed25519 -C "你的GitHub注册邮箱@example.com"
-执行后终端会出现一系列交互提示，全部按回车默认即可
-提示「Enter file in which to save the key」：默认存储路径（Windows 为 C:\Users\你的用户名\.ssh\，Mac/Linux 为 ~/.ssh/），无需修改；
-提示「Enter passphrase」：密钥密码（留空则无需密码，后续操作无需输入，推荐新手留空）；
-提示「Enter same passphrase again」：重复密钥密码，留空则直接回车。
-私钥：id_ed25519（核心机密，切勿泄露、删除或修改）；
-公钥：id_ed25519.pub（用于上传到 GitHub，可公开分享）。
-复制 公钥
-cat ~/.ssh/id_ed25519.pub
-验证 SSH 连接是否成功
-ssh -T git@github.com （Hi 你的GitHub用户名! You've successfully authenticated, but GitHub does not provide shell access.
-）
-## 从创建仓库到提交代码
-创建项目目录并进入
-# 创建项目目录（例如项目名为my-git-project）
+
+# git-order
+
+简明的 Git 操作速查与入门指引，涵盖本地初始化、SSH 配置、远程交互与常用分支操作。
+
+## 目录
+
+- 项目简介
+- 快速开始
+- 配置 Git 用户与 SSH 密钥
+- 初始化仓库与提交
+- 远程仓库：关联、推送与拉取
+- 分支管理
+- 常用命令速查
+- 贡献
+- 许可证
+
+## 快速开始
+
+1. 安装 Git：访问 https://git-scm.com 下载并安装（Windows 建议在安装时勾选 Git Bash）。
+2. 在项目目录初始化仓库并提交第一个文件：
+
+```bash
 mkdir my-git-project
-# 进入项目目录
 cd my-git-project
-查看所有文件
-git ls-files
-初始化 Git 仓库
 git init
-添加到暂存区（暂存区是 Git 的 “临时存储区”，用于存放待提交的文件）
-# 添加单个文件（将README.md添加到暂存区）
+echo "# my-git-project" > README.md
 git add README.md
-# 若有多个文件，可添加全部文件（.表示当前目录下所有文件）
-git add .
-# 若想添加指定类型的文件（如所有.js文件），可使用通配符
-git add \*.js
-提交暂存区文件到本地仓库
-git commit -m "first commit: add README.md"
+git commit -m "chore: initial commit"
+```
+
+## 配置 Git 用户与 SSH 密钥
+
+配置用户名与邮箱（与远程代码托管平台一致）：
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "your.email@example.com"
+git config --list
+```
+
+生成 ED25519 SSH 密钥（推荐）：
+
+```bash
+ssh-keygen -t ed25519 -C "your.email@example.com"
+```
+
+按提示操作：默认路径通常为 `C:\Users\<yourname>\.ssh\`（Windows）或 `~/.ssh/`（macOS/Linux）。若不希望每次使用密钥时输入密码，可留空 passphrase（回车）。
+
+查看并复制公钥，上传至 GitHub/Gitee/GitLab：
+
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+验证 SSH 连接：
+
+```bash
+ssh -T git@github.com
+```
+
+成功示例会返回类似 `Hi <username>! You've successfully authenticated` 的信息。
+
+## 初始化仓库与提交代码
+
+常见的本地操作：
+
+```bash
+# 查看当前目录下已被 Git 跟踪的文件
+git ls-files
+
+# 添加文件到暂存区
+git add <file>        # 添加单个文件
+git add .             # 添加当前目录的所有更改（包括新文件）
+
+# 提交到本地仓库
+git commit -m "feat: describe your change"
+```
+
+## 远程仓库：关联、推送与拉取
+
+关联远程仓库并推送：
+
+```bash
+# 添加远程仓库（以 origin 为示例别名）
+git remote add origin https://gitee.com/your-username/my-git-project.git
+
+# 首次推送并设置上游分支（将本地 main 关联到远程 main）
+git push -u origin main
+
+# 后续推送只需
+git push
+
+# 从远程拉取并合并到当前分支
+git pull
+
+# 拉取远程指定分支到本地分支
+git pull origin develop:develop
+```
+
+`-u` 参数的作用是设置上游（upstream），便于后续直接 `git push` 或 `git pull`。
+
+## 分支管理
+
+常用分支操作：
+
+```bash
+# 列出本地分支
+git branch
+
+# 创建并切换到新分支
+git checkout -b feature/your-feature
+
+# 切换分支
+git checkout main
+
+# 合并分支（在目标分支上执行）
+git merge feature/your-feature
+
+# 重命名本地分支（例如把 master 改为 main）
+git branch -m master main
+```
+
+## 常用命令速查
+
+- 查看状态：`git status`
+- 查看提交历史：`git log --oneline --graph --decorate --all`
+- 恢复文件到上次提交状态：`git checkout -- <file>`（慎用）
+- 查看远程：`git remote -v`
+
+## 贡献
+
+欢迎贡献！常见流程：
+
+1. Fork 本仓库
+2. 创建特性分支 `git checkout -b feature/xxx`
+3. 提交并推送你的分支
+4. 发起 PR（请求合并）并填写变更说明
+
+
+
+
+
+
+
